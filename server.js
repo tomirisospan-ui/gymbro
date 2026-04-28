@@ -9,14 +9,19 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "20mb" }));
 
-const client = new Anthropic({ apiKey: process.env.VITE_ANTHROPIC_API_KEY });
-
 app.post("/analyze", async (req, res) => {
-  const { imageBase64, mimeType, profile } = req.body;
+  const { apiKey, imageBase64, mimeType, profile } = req.body;
 
   if (!imageBase64 || !profile) {
     return res.status(400).json({ error: "Missing image or profile data." });
   }
+
+  const resolvedKey = apiKey || process.env.VITE_ANTHROPIC_API_KEY;
+  if (!resolvedKey || !resolvedKey.startsWith("sk-ant-")) {
+    return res.status(401).json({ error: "Invalid or missing Anthropic API key." });
+  }
+
+  const client = new Anthropic({ apiKey: resolvedKey });
 
   const goalLabels = profile.goals?.join(", ") || "General Fitness";
 

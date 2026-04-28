@@ -81,6 +81,7 @@ export default function GymScanner() {
     weight: "",
     injuries: "",
   });
+  const [apiKey, setApiKey] = useState("");
   const [quoteIndex, setQuoteIndex] = useState(() => Math.floor(Math.random() * QUOTES.length));
   const [image, setImage] = useState(null);
   const [imageBase64, setImageBase64] = useState(null);
@@ -129,6 +130,7 @@ export default function GymScanner() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          apiKey,
           imageBase64,
           mimeType: imageMimeType,
           profile: {
@@ -181,6 +183,24 @@ export default function GymScanner() {
       <main className="main">
         <div className="motivational-quote">
           <div className="quote-text">"{QUOTES[quoteIndex].text}"</div>
+        </div>
+        <div className="apikey-block">
+          <label className="field-label">Your Anthropic API Key</label>
+          <input
+            type="password"
+            className="text-input"
+            placeholder="sk-ant-api03-..."
+            value={apiKey}
+            onChange={e => setApiKey(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <div className="apikey-hint">
+            Your key is never stored — it's only used for this session.{" "}
+            <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" className="apikey-link">
+              Get a key →
+            </a>
+          </div>
         </div>
         <div className="section-label">STEP 1</div>
         <h1 className="section-title">Tell us about yourself</h1>
@@ -254,7 +274,7 @@ export default function GymScanner() {
         <button
           className="cta-btn"
           onClick={() => setStep(1)}
-          disabled={profile.goals.length === 0}
+          disabled={profile.goals.length === 0 || !apiKey.startsWith("sk-ant-")}
         >
           Next: Scan Machine
         </button>
